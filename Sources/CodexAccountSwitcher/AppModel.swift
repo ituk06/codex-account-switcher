@@ -34,6 +34,7 @@ enum LaunchAtLoginState: Equatable {
 @MainActor
 final class AppModel: AccountController, @MainActor ObservableObject {
     @Published private(set) var launchAtLoginState: LaunchAtLoginState = .disabled
+    @Published var loadingProfiles = true
     var onSettledChange: (@MainActor () -> Void)?
 
     override init(store: AccountStore, codex: any AccountClient, switchService: any SwitchServicing,
@@ -52,7 +53,8 @@ final class AppModel: AccountController, @MainActor ObservableObject {
         return AppModel(
             store: store,
             codex: codex,
-            switchService: SwitchService(desktop: DesktopController(), store: store, codex: CredentialIdentity()),
+            switchService: SwitchService(desktop: DesktopController(), store: store, codex: CredentialIdentity(),
+                didCommitCodex: { AccountRecorder.shared.observe($0.accountID) }),
             subscriptionClient: LiveSubscriptionClient(),
             antigravity: AntigravityClient()
         )

@@ -174,6 +174,7 @@ public enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
     case english
     case simplifiedChinese
     case italian
+    case russian
 
     public var id: String { rawValue }
 }
@@ -203,7 +204,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public static let lowUsageThresholdRange = 1...99
 
     public static let `default` = AppSettings(
-        language: .system,
+        language: .english,
         showsMenuBarPercentage: true,
         showsFiveHourUsage: false,
         statusBarUsageWindow: .fiveHour
@@ -229,7 +230,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        language = try container.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .system
+        language = try container.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .english
         showsMenuBarPercentage = try container.decodeIfPresent(
             Bool.self,
             forKey: .showsMenuBarPercentage

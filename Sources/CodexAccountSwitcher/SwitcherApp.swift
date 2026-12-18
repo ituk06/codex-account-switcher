@@ -36,7 +36,9 @@ private struct MenuBarStatusLabel: View {
                             .offset(x: 2, y: -1)
                     }
                 }
-            if model.settings.showsMenuBarPercentage,
+            if model.loadingProfiles {
+                ProgressView().controlSize(.mini).frame(width: 14, height: 14)
+            } else if model.settings.showsMenuBarPercentage,
                let remainingPercent = model.activeRemainingPercent {
                 Text("\(remainingPercent)%")
                     .monospacedDigit()

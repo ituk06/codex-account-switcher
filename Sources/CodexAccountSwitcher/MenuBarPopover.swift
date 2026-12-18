@@ -99,6 +99,15 @@ struct MenuBarPopover: View {
                         accountList(items, now: context.date)
                     }
                     .fixedSize(horizontal: false, vertical: true)
+                    .onChange(of: context.date) { previous, now in
+                        if model.codexAccounts.contains(where: { account in
+                            guard let reset = model.usageStates[account.id]?.displayedUsage?.fiveHourResetsAt
+                            else { return false }
+                            return previous < reset && reset <= now
+                        }) {
+                            model.refreshWeeklyUsage()
+                        }
+                    }
                 }
             }
 
@@ -130,6 +139,9 @@ struct MenuBarPopover: View {
                 }
                 .disabled(model.isMutating || updater.isInstalling)
 
+                FooterAction(
+                    title: StatsWindow.title(model), systemImage: "chart.bar"
+                ) { StatsWindow.show(model) }
                 FooterAction(
                     title: model.text("settings"),
                     systemImage: "gearshape"
@@ -210,6 +222,7 @@ struct MenuBarPopover: View {
                 isActive: isActive,
                 language: model.settings.language,
                 showsFiveHourUsage: model.settings.showsFiveHourUsage,
+                renewedWindow: model.renewedFiveHourWindows[account.id],
                 now: now
             )
             .equatable()

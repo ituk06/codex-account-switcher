@@ -51,7 +51,8 @@ struct SettingsView: View {
                     Text(model.text("weekly")).tag(StatusBarUsageWindow.weekly)
                 }
                 .labelsHidden()
-                .pickerStyle(.menu)
+                .pickerStyle(.segmented)
+                .frame(width: 116)
                 .fixedSize()
             }
             rowDivider
@@ -75,7 +76,8 @@ struct SettingsView: View {
                     }
                 }
                 .labelsHidden()
-                .pickerStyle(.menu)
+                .pickerStyle(.segmented)
+                .frame(width: 116)
                 .fixedSize()
             }
             rowDivider
@@ -84,7 +86,8 @@ struct SettingsView: View {
                     get: { model.settings.language },
                     set: { language in Task { await model.setLanguage(language) } }
                 )) {
-                    Text(model.text("system_default")).tag(AppLanguage.system)
+                    Text("Auto · " + systemName).tag(AppLanguage.system)
+                    Text("Русский").tag(AppLanguage.russian)
                     Text(model.text("english")).tag(AppLanguage.english)
                     Text(model.text("simplified_chinese")).tag(AppLanguage.simplifiedChinese)
                     Text(model.text("italian")).tag(AppLanguage.italian)
@@ -155,9 +158,26 @@ struct SettingsView: View {
         }
         .padding(.bottom, 6)
         .font(.system(size: 13))
+        .tint(.teal)
         .controlSize(.small)
         .onAppear { model.refreshLaunchAtLoginStatus() }
     }
+
+    private var systemName: String {
+        switch L10n.resolvedSystemLanguage {
+        case .russian: "Русский"
+        case .simplifiedChinese: "简体中文"
+        case .italian: "Italiano"
+        default: "English"
+        }
+    }
+
+    private let icons = [
+        "language":"globe", "launch_at_login":"power", "show_menu_bar_percentage":"percent",
+        "status_bar_usage_window":"clock", "popover_account_rows":"list.bullet",
+        "show_five_hour_usage":"chart.bar", "auto_reset":"arrow.clockwise",
+        "low_usage_reminder":"bell", "automatically_check_updates":"arrow.down.circle"
+    ]
 
     private var rowDivider: some View {
         Divider().padding(.horizontal, 14)
@@ -177,6 +197,11 @@ struct SettingsView: View {
         _ key: String, @ViewBuilder control: () -> Control
     ) -> some View {
         HStack(spacing: 12) {
+            if let icon = icons[key] {
+                Image(systemName: icon)
+                    .foregroundStyle(.teal)
+                    .frame(width: 18)
+            }
             Text(model.text(key))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -189,6 +214,7 @@ struct SettingsView: View {
         Toggle(model.text(key), isOn: isOn)
             .labelsHidden()
             .toggleStyle(.switch)
+            .tint(.teal)
             .fixedSize()
     }
 }

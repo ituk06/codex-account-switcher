@@ -122,6 +122,30 @@ struct AccountControllerTests {
         #expect(await fixture.client.identityReads == 0)
     }
 
+    @Test func fiveHourRenewalRequiresAnElapsedWindowAndFreshDeadline() async throws {
+        let fixture = try ControllerFixture()
+        defer { fixture.clean() }
+        try fixture.writeActiveCredential()
+        await fixture.model.start()
+        let id = try #require(fixture.model.activeAccountID)
+        let next = Date().addingTimeInterval(18000)
+        for deadline in [next, Date().addingTimeInterval(-60), next, next] {
+            await fixture.client.setFiveHourDeadline(deadline)
+            let previous = fixture.model.usageStates[id]?.displayedUsage?.fiveHourResetsAt
+            fixture.model.refreshWeeklyUsage()
+            await fixture.model.waitForWeeklyUsageRefresh()
+            if previous == nil || deadline < Date() {
+                #expect(fixture.model.renewedFiveHourWindows[id] == nil)
+            } else {
+                #expect(fixture.model.renewedFiveHourWindows[id] == next)
+            }
+        }
+        await fixture.client.setFiveHourDeadline(nil)
+        fixture.model.refreshWeeklyUsage()
+        await fixture.model.waitForWeeklyUsageRefresh()
+        #expect(fixture.model.renewedFiveHourWindows[id] == nil)
+    }
+
     @Test func refreshKeepsLastGoodUsageWhenTheServerFails() async throws {
         let fixture = try ControllerFixture()
         defer { fixture.clean() }
@@ -530,6 +554,8 @@ private actor FixtureClient: AccountClient {
     private var usageError: (any Error)?
     private var weeklyRemaining = 72
     private var fiveHourRemaining: Int? = 18
+    private var fiveHourDeadline: Date?
+    func setFiveHourDeadline(_ date: Date?) { fiveHourDeadline = date }
     private var resetExpiry: Date?
     private var consumedHomes: Set<URL> = []
     private var resetFails = false
@@ -575,6 +601,7 @@ private actor FixtureClient: AccountClient {
             remainingPercent: resetConsumed ? 100 : weeklyRemaining,
             resetsAt: Date(timeIntervalSince1970: 2_000_000_000),
             fiveHourRemainingPercent: fiveHourRemaining,
+            fiveHourResetsAt: fiveHourDeadline,
             resetCreditsRemaining: resetExpiry == nil ? nil : (resetConsumed ? 0 : 1),
             resetCredits: resetConsumed ? [] : resetExpiry.map { [BankedResetCredit(id: "fixture-credit", status: "available", resetType: "codexRateLimits", expiresAt: $0)] }
         )

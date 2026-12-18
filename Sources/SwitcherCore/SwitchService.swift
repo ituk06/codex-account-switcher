@@ -20,7 +20,11 @@ public struct SwitchService: SwitchServicing {
     public let store: any AccountStoring
     public let codex: any CodexIdentityReading
 
-    public init(desktop: any DesktopControlling, store: any AccountStoring, codex: any CodexIdentityReading) {
+    private let didCommitCodex: (@MainActor @Sendable (AccountProfile) -> Void)?
+
+    public init(desktop: any DesktopControlling, store: any AccountStoring, codex: any CodexIdentityReading,
+                didCommitCodex: (@MainActor @Sendable (AccountProfile) -> Void)? = nil) {
+        self.didCommitCodex = didCommitCodex
         self.desktop = desktop; self.store = store; self.codex = codex
     }
 
@@ -112,6 +116,7 @@ public struct SwitchService: SwitchServicing {
             )
         }
 
+        await didCommitCodex?(target)
         do {
             try await desktop.reopenDesktop()
         } catch {

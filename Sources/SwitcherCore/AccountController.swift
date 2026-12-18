@@ -31,6 +31,9 @@ open class AccountController {
         willSet { if newValue != addingProvider { prepareForMutation() } }
         didSet { if addingProvider != oldValue { finishMutation() } }
     }
+    // A later deadline confirms a new window only after the previous one elapsed.
+    public private(set) var renewedFiveHourWindows: [UUID: Date] = [:]
+
     public private(set) var usageStates: [UUID: UsageViewState] = [:] {
         willSet { if newValue != usageStates { prepareForMutation() } }
         didSet { if usageStates != oldValue { finishMutation() } }
@@ -385,6 +388,13 @@ open class AccountController {
                 case let .success(id, usage):
                     guard let account = accounts.first(where: { $0.id == id }) else { continue }
                     let previous = usageStates[id]?.displayedUsage
+                    if account.provider == .codex,
+                       let old = previous?.fiveHourResetsAt, let next = usage.fiveHourResetsAt,
+                       old <= Date(), next > Date() {
+                        renewedFiveHourWindows[id] = next
+                    } else if renewedFiveHourWindows[id] != usage.fiveHourResetsAt {
+                        renewedFiveHourWindows[id] = nil
+                    }
                     usageStates[id] = .loaded(usage)
                     let finalUsage: WeeklyUsage
                     if account.provider == .codex {
@@ -1027,6 +1037,7 @@ open class AccountController {
         accounts = registry.accounts
         activeAccountID = registry.activeAccountID
         activeAntigravityAccountID = registry.activeAntigravityAccountID
+        renewedFiveHourWindows = renewedFiveHourWindows.filter { validIDs.contains($0.key) }
         usageStates = usageStates.filter { validIDs.contains($0.key) }
         subscriptionStates = subscriptionStates.filter { validIDs.contains($0.key) }
         subscriptionSnapshots = subscriptionSnapshots.filter { validIDs.contains($0.key) }

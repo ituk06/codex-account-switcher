@@ -62,6 +62,9 @@ struct AccountRow: View, @preconcurrency Equatable {
         case .english:
             key = "en_US"
             locale = Locale(identifier: key)
+        case .russian:
+            key = "ru_RU"
+            locale = Locale(identifier: key)
         case .italian:
             key = "it_IT"
             locale = Locale(identifier: key)
@@ -73,7 +76,7 @@ struct AccountRow: View, @preconcurrency Equatable {
             case .italian:
                 key = "it_IT"
                 locale = Locale(identifier: key)
-            case .english, .system:
+            case .english, .russian, .system:
                 locale = .autoupdatingCurrent
                 key = "sys:\(locale.identifier)"
             }
@@ -91,7 +94,13 @@ struct AccountRow: View, @preconcurrency Equatable {
     let isActive: Bool
     let language: AppLanguage
     let showsFiveHourUsage: Bool
+    var renewedWindow: Date?
     var now: Date = Date()
+
+    private var fiveHourStatus: FiveHourStatus? {
+        FiveHourStatus(state: usageState, now: now,
+                       renewed: renewedWindow == usageState.displayedUsage?.fiveHourResetsAt)
+    }
 
     static func == (lhs: AccountRow, rhs: AccountRow) -> Bool {
         guard lhs.account == rhs.account,
@@ -104,8 +113,8 @@ struct AccountRow: View, @preconcurrency Equatable {
         else {
             return false
         }
-        // `now` only affects whether a Codex live subscription has crossed its staleness deadline.
         guard lhs.account.provider == .codex else { return true }
+        guard lhs.fiveHourStatus == rhs.fiveHourStatus else { return false }
         let presentation = SubscriptionPresentation(state: lhs.subscriptionState, historical: lhs.subscription)
         return presentation.needsUpdate(at: lhs.now) == presentation.needsUpdate(at: rhs.now)
     }
@@ -127,7 +136,9 @@ struct AccountRow: View, @preconcurrency Equatable {
                         .truncationMode(.tail)
                         .help(title)
                     Spacer(minLength: 4)
-                    if let usage = usageState.displayedUsage,
+                    if account.provider == .codex, let status = fiveHourStatus {
+                        fiveHourSummary(status, formatters: fmt)
+                    } else if let usage = usageState.displayedUsage,
                        !showsFiveHourUsage,
                        !(account.provider == .antigravity && !(usage.secondaryGroups?.isEmpty ?? true)) {
                         Text(resetText(for: usage.resetsAt, includesDate: true, formatters: fmt))
@@ -200,7 +211,7 @@ struct AccountRow: View, @preconcurrency Equatable {
         case let .loaded(usage), let .stale(usage, _):
             if account.provider == .antigravity {
                 antigravityUsageContent(usage, formatters: fmt)
-            } else if showsFiveHourUsage {
+            } else if showsFiveHourUsage || fiveHourStatus != nil {
                 expandedUsageContent(usage, formatters: fmt)
             } else {
                 compactWeeklyUsageContent(usage)
@@ -302,17 +313,41 @@ struct AccountRow: View, @preconcurrency Equatable {
         }
     }
 
+    private func fiveHourSummary(_ status: FiveHourStatus, formatters fmt: Formatters) -> some View {
+        HStack(spacing: 4) {
+            Text(text("five_hour"))
+            switch status {
+            case .pending:
+                Text(text("window_pending")).foregroundStyle(.orange)
+            case let .current(percent, reset, minutes, renewed, stale):
+                if !stale && percent > 0 && (renewed || percent == 100) {
+                    Label(text(renewed ? "window_renewed" : "window_full"), systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                }
+                if percent != 100 || stale {
+                    Text("\(percent)%").foregroundStyle(percent == 0 ? Color.orange : Color.secondary)
+                }
+                Image(systemName: "arrow.clockwise").accessibilityLabel(text("resets"))
+                Text(fmt.resetTimeOnly.string(from: reset))
+                Text(String(format: "(%d:%02d)", minutes / 60, minutes % 60))
+            }
+            if let message = usageState.refreshError { warningIcon(message) }
+        }
+        .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+        .lineLimit(1)
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
     private func expandedUsageContent(_ usage: WeeklyUsage, formatters fmt: Formatters) -> some View {
         VStack(spacing: 5) {
-            if let remaining = usage.fiveHourRemainingPercent,
-               let resetsAt = usage.fiveHourResetsAt {
-                limitRow(
-                    title: text("five_hour"),
-                    remainingPercent: remaining,
-                    resetsAt: resetsAt,
-                    includesDate: false,
-                    formatters: fmt
-                )
+            if showsFiveHourUsage, case let .current(percent, _, _, _, _) = fiveHourStatus {
+                HStack(spacing: 7) {
+                    Text(text("five_hour")).frame(width: 38, alignment: .leading)
+                    UsageBar(remainingPercent: percent)
+                    Text("\(percent)%")
+                }
+                .font(.system(size: 10.5).monospacedDigit())
+                .foregroundStyle(.secondary)
             }
             limitRow(
                 title: text("weekly"),

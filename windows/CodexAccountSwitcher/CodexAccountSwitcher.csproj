@@ -13,6 +13,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../CodexAccountSwitcher.Core/CodexAccountSwitcher.Core.csproj" />
+    <EmbeddedResource Include="../../portable/stats.py" LogicalName="Stats.stats.py" />
+    <EmbeddedResource Include="../../Sources/CodexAccountSwitcher/Resources/dashboard.html" LogicalName="Stats.dashboard.html" />
+    <EmbeddedResource Include="../../Sources/CodexAccountSwitcher/Resources/languages.txt" LogicalName="Stats.languages.txt" />
     <Resource Include="app.ico" />
     <Resource Include="tray-light.ico" />
     <Resource Include="tray-dark.ico" />

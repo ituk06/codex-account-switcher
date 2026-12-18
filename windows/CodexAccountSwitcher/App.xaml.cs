@@ -96,7 +96,9 @@ public partial class App : Application
             };
             client.Changed += RefreshTray;
             client.LowUsage += ShowLowUsageNotification;
+            tray.Text = "Codex Account Switcher · Loading…";
             await client.InitializeAsync();
+            RefreshTray();
             SystemEvents.PowerModeChanged += OnPowerModeChanged;
             if (!launchedInBackground) window.OpenWindow();
             updates = new DispatcherTimer { Interval = TimeSpan.FromHours(1) };

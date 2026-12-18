@@ -213,12 +213,51 @@ public sealed class MainWindow : Window
         return block;
     }
 
+    private void OpenStatistics()
+    {
+        try {
+            var folder = System.IO.Directory.CreateTempSubdirectory("CodexStats-").FullName;
+            foreach (var name in new[] { "stats.py", "dashboard.html", "languages.txt" }) {
+                using var source = typeof(MainWindow).Assembly.GetManifestResourceStream("Stats." + name)
+                    ?? throw new System.IO.FileNotFoundException(name);
+                using var target = System.IO.File.Create(System.IO.Path.Combine(folder, name));
+                source.CopyTo(target);
+            }
+            var process = new System.Diagnostics.Process {
+                StartInfo = new System.Diagnostics.ProcessStartInfo("py.exe") {
+                    UseShellExecute = false, CreateNoWindow = true,
+                    ArgumentList = { "-3", "-I", System.IO.Path.Combine(folder, "stats.py") }
+                },
+                EnableRaisingEvents = true
+            };
+            process.Exited += (_, _) => {
+                try { System.IO.Directory.Delete(folder, true); }
+                catch (System.IO.IOException) { }
+                catch (UnauthorizedAccessException) { }
+                process.Dispose();
+            };
+            process.Start();
+        } catch (Exception ex) {
+            System.Windows.MessageBox.Show("Codex Statistics · Python 3.9+\n" + ex.Message);
+        }
+    }
+
     private void Accounts(StackPanel body, bool manage)
     {
         if (!manage && (!State.ActiveIdentityConfirmed || !State.AntigravityActiveIdentityConfirmed)) {
             var warning = new StackPanel { Margin = new Thickness(12, 8, 12, 4) };
             warning.Children.Add(Text(T("active_unconfirmed"), 11, muted: true));
             warning.Children.Add(Button(T("manage"), () => Navigate("manage"), left: true)); body.Children.Add(warning);
+        }
+        if (!manage) {
+            var label = State.Settings.Language switch {
+                "english" => "Statistics", "russian" => "Статистика", "italian" => "Statistiche",
+                "simplifiedChinese" => "统计", _ => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch {
+                "ru" => "Статистика", "fr" => "Statistiques", "de" => "Statistik", "it" => "Statistiche",
+                "es" => "Estadísticas", "pt" => "Estatísticas", "zh" => "统计", "ja" => "統計",
+                "ko" => "통계", "hi" => "आँकड़े", "ar" => "الإحصاءات", _ => "Statistics"
+            }};
+            body.Children.Add(Button(label, OpenStatistics));
         }
         var codexRows = State.Accounts.Where(r => !r.Profile.IsAntigravity).ToArray();
         var antigravityRows = State.Accounts.Where(r => r.Profile.IsAntigravity).ToArray();
@@ -551,8 +590,8 @@ public sealed class MainWindow : Window
         usageWindowHint.TextWrapping = TextWrapping.Wrap;
         usageWindowHint.Margin = new Thickness(0, 0, 0, 6);
         settings.Children.Add(usageWindowHint);
-        var languages = new[] { "system", "english", "simplifiedChinese", "italian" };
-        var language = TrackedComboBox(new[] { T("system_default"), T("english"), T("simplified_chinese"), T("italian") }, Array.IndexOf(languages, State.Settings.Language));
+        var languages = new[] { "system", "english", "simplifiedChinese", "italian", "russian" };
+        var language = TrackedComboBox(new[] { T("system_default"), T("english"), T("simplified_chinese"), T("italian"), "Русский" }, Array.IndexOf(languages, State.Settings.Language));
         language.SelectionChanged += (_, _) => { if (language.SelectedIndex >= 0) _ = Run("language", language: languages[language.SelectedIndex]); };
         var languageRow = Pair(Text(T("language")), language); languageRow.Height = 48; settings.Children.Add(languageRow);
         var experimentHeading = Text(T("settings_automation"), 14, bold: true); experimentHeading.Margin = new Thickness(0, 20, 0, 0); settings.Children.Add(experimentHeading);
