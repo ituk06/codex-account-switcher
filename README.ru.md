@@ -1,10 +1,10 @@
-# Codex Account Switcher · Statistics
+# Codex Usage Lens · Статистика токенов и переключение аккаунтов Codex
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-Статистика Codex по аккаунтам, моделям и проектам. Сравнивайте расход токенов, запросы и время задач за сегодня, 7 дней, 30 дней или всю историю.
+Локальная статистика Codex по аккаунтам, моделям и проектам. Сравнивайте расход токенов, запросы и время задач за сегодня, 7 дней, 30 дней или всю историю.
 
-**[Скачать статистику · ZIP](https://github.com/ituk06/codex-account-switcher/releases/download/stats-1.0.0/Codex-Statistics.zip)** · macOS · Windows · Linux
+**[Скачать статистику · ZIP](https://github.com/ituk06/codex-account-switcher/releases/latest/download/Codex-Statistics.zip)** · macOS · Windows · Linux
 
 ![Codex · Русский](docs/screenshots/en.png)
 

@@ -1,10 +1,10 @@
-# Codex Account Switcher · Statistics
+# Codex Usage Lens · Token Tracker & Account Switcher
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
 खाते, मॉडल और प्रोजेक्ट के अनुसार Codex के स्थानीय आँकड़े। आज, 7 दिन, 30 दिन या पूरे इतिहास के टोकन, अनुरोध और कार्य समय की तुलना करें।
 
-**[आँकड़े डाउनलोड करें · ZIP](https://github.com/ituk06/codex-account-switcher/releases/download/stats-1.0.0/Codex-Statistics.zip)** · macOS · Windows · Linux
+**[आँकड़े डाउनलोड करें · ZIP](https://github.com/ituk06/codex-account-switcher/releases/latest/download/Codex-Statistics.zip)** · macOS · Windows · Linux
 
 ![Codex · हिन्दी](docs/screenshots/en.png)
 

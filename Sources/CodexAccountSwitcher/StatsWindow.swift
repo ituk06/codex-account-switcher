@@ -44,7 +44,7 @@ enum StatsWindow {
             web.setValue(false, forKey:"drawsBackground")
             let defaults = UserDefaults.standard
             let mode = defaults.integer(forKey:"statsTheme")
-            let amount = defaults.object(forKey:"statsTransparency") as? Int ?? 18
+            let amount = defaults.object(forKey:"statsTransparency") as? Int ?? 45
             let loading = languages.first { $0.first == language(model) }?.last ?? "Loading…"
             let setup = "window.loadingText = '\(loading)'; window.initialTheme = [\(mode),\(amount)]"
             config.userContentController.addUserScript(WKUserScript(source:setup,injectionTime:.atDocumentStart,forMainFrameOnly:true))
@@ -53,12 +53,17 @@ enum StatsWindow {
             w.isOpaque = false
             w.backgroundColor = .clear
             let blur = NSVisualEffectView(frame:web.bounds)
-            blur.material = .underWindowBackground
+            blur.material = .hudWindow
+            blur.appearance = NSAppearance(named: .darkAqua)
+            blur.alphaValue = 0.55
             blur.blendingMode = .behindWindow
             blur.state = .active
             web.autoresizingMask = [.width,.height]
-            blur.addSubview(web)
-            w.contentView = blur
+            let container = NSView(frame:web.bounds)
+            blur.autoresizingMask = [.width,.height]
+            container.addSubview(blur)
+            container.addSubview(web)
+            w.contentView = container
             w.minSize = NSSize(width:540,height:450)
             w.isReleasedWhenClosed = false
             w.center()
@@ -94,7 +99,7 @@ private final class DashboardBridge: NSObject, WKScriptMessageHandler, WKNavigat
         guard message.frameInfo.isMainFrame, let web = message.webView else { return }
         if message.name == "appearance" {
             guard let values = message.body as? [Int], values.count == 2,
-                  (0...2).contains(values[0]), (0...26).contains(values[1]) else { return }
+                  (0...2).contains(values[0]), (0...70).contains(values[1]) else { return }
             UserDefaults.standard.set(values[0],forKey:"statsTheme")
             UserDefaults.standard.set(values[1],forKey:"statsTransparency")
             return

@@ -1,10 +1,10 @@
-# Codex Account Switcher · Statistics
+# Codex Usage Lens · Token Tracker & Account Switcher
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
 按账户、模型和项目查看本地 Codex 统计。可比较今天、近 7 天、近 30 天或全部历史的令牌、请求和任务耗时。
 
-**[下载统计面板 · ZIP](https://github.com/ituk06/codex-account-switcher/releases/download/stats-1.0.0/Codex-Statistics.zip)** · macOS · Windows · Linux
+**[下载统计面板 · ZIP](https://github.com/ituk06/codex-account-switcher/releases/latest/download/Codex-Statistics.zip)** · macOS · Windows · Linux
 
 ![Codex · 简体中文](docs/screenshots/en.png)
 

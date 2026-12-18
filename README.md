@@ -1,10 +1,10 @@
-# Codex Account Switcher · Statistics
+# Codex Usage Lens · Token Tracker & Account Switcher
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-Local Codex usage by account, model and project. Compare daily tokens, turns and task time across today, 7 days, 30 days or all history.
+Track OpenAI Codex token usage locally by account, model and project. The macOS menu bar also shows five-hour limit reset times and a countdown for each account. Compare daily tokens, turns and task time across today, 7 days, 30 days or all history.
 
-**[Download statistics · ZIP](https://github.com/ituk06/codex-account-switcher/releases/download/stats-1.0.0/Codex-Statistics.zip)** · macOS · Windows · Linux
+**[Download statistics · ZIP](https://github.com/ituk06/codex-account-switcher/releases/latest/download/Codex-Statistics.zip)** · macOS · Windows · Linux
 
 ![Codex · English](docs/screenshots/en.png)
 

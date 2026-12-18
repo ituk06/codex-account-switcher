@@ -1,10 +1,10 @@
-# Codex Account Switcher · Statistics
+# Codex Usage Lens · Token Tracker & Account Switcher
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
 계정, 모델, 프로젝트별 Codex 통계입니다. 오늘, 7일, 30일 또는 전체 기간의 토큰, 요청 및 작업 시간을 비교하세요.
 
-**[통계 다운로드 · ZIP](https://github.com/ituk06/codex-account-switcher/releases/download/stats-1.0.0/Codex-Statistics.zip)** · macOS · Windows · Linux
+**[통계 다운로드 · ZIP](https://github.com/ituk06/codex-account-switcher/releases/latest/download/Codex-Statistics.zip)** · macOS · Windows · Linux
 
 ![Codex · 한국어](docs/screenshots/en.png)
 

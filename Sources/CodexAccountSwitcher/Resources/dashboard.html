@@ -8,7 +8,7 @@ section,article{background:linear-gradient(125deg,#ffffff10,#ffffff07);border:1p
 #chart{display:flex;height:126px;align-items:end;gap:3px;direction:ltr;background:repeating-linear-gradient(to top,#ffffff12 0 1px,transparent 1px 31px);margin:10px 0 6px}i{display:block;flex:1;background:linear-gradient(#73efd0,#498bea);border-radius:4px 4px 0 0;max-width:60px}i:hover{background:#c9fff1}.line{justify-content:space-between}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:11px 8px;border-bottom:1px solid #ffffff14;text-align:end}td:first-child,th:first-child{text-align:start;max-width:30vw;overflow:hidden;text-overflow:ellipsis}td:nth-child(3){width:24%}b{display:inline-block;width:52%;height:6px;border-radius:8px;background:#ffffff16;margin-inline-end:12px;vertical-align:middle}em{display:block;height:100%;border-radius:8px;background:var(--tone)}span.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tone);margin-inline-end:10px}#rows{overflow:auto}#status{color:#f8cb85}#refresh{font-size:18px;padding:5px 12px}@media(max-width:740px){main{padding:12px}#metrics{grid-template-columns:repeat(2,1fr)}b{display:none}header h1{width:100%}}
 html{min-height:100%}
 body{min-height:100vh}
-body:not([data-theme="1"]){background:rgba(10,15,24,var(--opacity,.82))}
+body:not([data-theme="1"]){background:rgba(10,15,24,var(--opacity,.55))}
 body:not([data-theme="1"]) :is(section,article){background:#10172260;box-shadow:none;border-color:#ffffff21;border-radius:13px}
 body:not([data-theme="1"]) :is(small,th,p){color:#d7dfef}
 body[data-theme="2"]{background:#0a0f18}
@@ -45,7 +45,7 @@ nav button.on,#themeTabs button.on{background:#a2eedb;color:#0b312b;box-shadow:0
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#loading:before{animation:none}}
 /* Graphite dashboard */
-body[data-theme="0"]{background:rgba(30,30,30,var(--opacity,.82))}
+body[data-theme="0"]{background:rgba(30,30,30,var(--opacity,.55))}
 body[data-theme="2"]{background:#212121}
 body{color:#f5f5f5;font-size:14px;letter-spacing:-.01em}
 main{padding:26px 32px;max-width:1220px}
@@ -76,11 +76,16 @@ tr:last-child td{border-bottom:0}
 #loading:before{border-top-color:#41d3a6}
 @media(max-width:740px){main{padding:14px}}
 @media(prefers-reduced-transparency:reduce){body[data-theme="0"]{background:#212121}}
+body[data-theme="0"] :is(section,article,article:nth-child(n+5)){background:rgba(24,24,24,.64)}
+body[data-theme="0"] :is(h1,#note,#loading,#status){text-shadow:0 1px 4px #000}
+body[data-theme="0"] :is(#note,#status:not([hidden])){background:#15151599;padding:10px 14px;border-radius:12px;color:#eee}
+body[data-theme="0"] :is(nav,.picker select,#refresh,#appearance){background:#171717b8}
+body[data-theme="0"] h1{background:#17171788;border-radius:14px;padding:7px 12px}
 </style>
 <main aria-busy=true><div id=loading role=status aria-live=polite>Reading local history…</div><header><h1 id=title></h1><label class=picker><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0116 0"/></svg><select id=owner></select></label>
 <label class=picker><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><select id=language></select></label><button id=refresh>↻</button></header>
 <div class=line><nav id=period></nav><button id=appearance aria-expanded=false aria-controls=controls><svg viewBox="0 0 24 24"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span id=appearanceLabel></span></button></div>
-<div id=controls hidden><div id=themeTabs role=group></div><label id=alpha><span id=amountLabel></span><input id=amount type=range min=0 max=26><output id=amountValue></output></label></div><p id=status>…</p><div id=metrics></div>
+<div id=controls hidden><div id=themeTabs role=group></div><label id=alpha><span id=amountLabel></span><input id=amount type=range min=0 max=70><output id=amountValue></output></label></div><p id=status>…</p><div id=metrics></div>
 <section><div class=line><div id=caption></div><small id=tip></small></div><div id=chart></div><div class=line dir=ltr><small id=start></small><small id=end></small></div></section>
 <nav id=group></nav><section id=rows></section><p id=note></p></main>
 <script>
@@ -89,7 +94,7 @@ const $=id=>document.getElementById(id);
 function add(p,tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;p.append(e);return e}
 const native=window.webkit?.messageHandlers?.appearance;
 if(!native)document.documentElement.classList.add('browser');
-let [mode,amount]=window.initialTheme||[0,18];
+let [mode,amount]=window.initialTheme||[0,45];
 function applyTheme(save=false){
  document.body.dataset.theme=String(mode);
  document.body.style.setProperty('--opacity',String(1-amount/100));
